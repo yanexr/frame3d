@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "environment": "studio.ktx",
+  "intensity": 30000,
+  "background": [0.0116, 0.0116, 0.0116, 1]
+}

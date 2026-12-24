@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "environment": "procedural:swatch",
+  "intensity": 5400,
+  "background": [0, 0, 0, 0],
+  "shadow_map_size": 2048,
+  "shadow_softness": 0.14,
+  "lights": [
+    {
+      "direction": [-0.87, -0.93, -0.33],
+      "color": [1, 0.98, 0.955],
+      "intensity": 78000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [0.91, 0.05, 1],
+      "color": [0.66, 0.82, 1],
+      "intensity": 17500,
+      "cast_shadows": false
+    }
+  ],
+  "rotation_degrees": 0
+}

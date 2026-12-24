@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "environment": "procedural:warm",
+  "intensity": 22000,
+  "background": [0.018, 0.012, 0.008, 1],
+  "shadow_map_size": 1024,
+  "shadow_softness": 0.07,
+  "lights": [
+    {
+      "direction": [-0.33, -1, -0.24],
+      "color": [1.0, 0.86, 0.68],
+      "intensity": 49000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [0.65, -0.3, 0.65],
+      "color": [1.0, 0.8, 0.58],
+      "intensity": 28000,
+      "cast_shadows": false
+    }
+  ]
+}

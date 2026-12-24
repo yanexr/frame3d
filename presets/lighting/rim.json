@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "environment": "procedural:dramatic",
+  "intensity": 5300,
+  "background": [0.001, 0.001, 0.002, 1],
+  "shadow_map_size": 1024,
+  "shadow_softness": 0.065,
+  "lights": [
+    {
+      "direction": [0.85, -0.22, 0.55],
+      "color": [0.33, 0.56, 1],
+      "intensity": 93000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [-0.6, -0.27, 0.64],
+      "color": [1, 0.51, 0.19],
+      "intensity": 76000,
+      "cast_shadows": false
+    },
+    {
+      "direction": [-0.12, -0.55, -0.9],
+      "color": [1, 0.98, 0.95],
+      "intensity": 16000,
+      "cast_shadows": false
+    }
+  ],
+  "spot_lights": []
+}

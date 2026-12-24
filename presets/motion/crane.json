@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "mode": "reveal",
+  "start_azimuth": 38,
+  "elevation": 4,
+  "end_elevation": 66,
+  "sweep_degrees": -24,
+  "start_zoom": 1,
+  "end_zoom": 0.96,
+  "frames": 48
+}

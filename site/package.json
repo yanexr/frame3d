@@ -1,0 +1,23 @@
+{
+  "name": "frame3d-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/agent-files.mjs && next dev",
+    "build": "node scripts/agent-files.mjs && next build",
+    "render": "node scripts/render.mjs",
+    "assets": "node scripts/assets.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.2",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shiki": "4.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}

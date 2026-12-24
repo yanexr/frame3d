@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [v2, main]
+  pull_request:
+    branches: [v2, main]
+
+jobs:
+  linux-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - name: Build and run full test suite (CLI, HTTP serve, C++, C ABI, Python SDK, Node SDK)
+        run: docker build --target test -t frame3d:test .
+      - name: Build and smoke-test all Docker runtime targets
+        run: |
+          docker build --target runtime -t frame3d:runtime .
+          docker build --target cpu -t frame3d:cpu .
+          docker build --target cpu-swiftshader -t frame3d:cpu-swiftshader .
+          docker build --target server -t frame3d:server .
+          docker build --target server-swiftshader -t frame3d:server-swiftshader .
+          docker run --rm frame3d:cpu --version
+          docker run --rm frame3d:cpu-swiftshader --version
+          docker images frame3d --format "{{.Tag}}\t{{.Size}}"
+
+  macos-build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Homebrew dependencies
+        run: brew install cmake ninja cli11 nlohmann-json libdeflate webp
+      - name: Download pinned Filament macOS SDK & header deps
+        run: |
+          set -euo pipefail
+          mkdir -p .deps/filament .deps/cgltf .deps/ufbx .deps/tinyexr .deps/tinyusdz
+          curl -fsSL https://github.com/google/filament/releases/download/v1.81.1/filament-v1.81.1-mac.tgz | tar -xz --strip-components=1 -C .deps/filament
+          test -f .deps/filament/lib/universal/libfilament.a || test -f .deps/filament/lib/arm64/libfilament.a
+          test -f .deps/filament/bin/assets/ibl/lightroom_14b/lightroom_14b_ibl.ktx
+          curl -fsSL https://raw.githubusercontent.com/google/filament/v1.81.1/third_party/cgltf/cgltf.h -o .deps/cgltf/cgltf.h
+          curl -fsSL https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.h -o .deps/ufbx/ufbx.h
+          curl -fsSL https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.c -o .deps/ufbx/ufbx.c
+          curl -fsSL https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/LICENSE -o .deps/ufbx/LICENSE
+          curl -fsSL https://raw.githubusercontent.com/syoyo/tinyexr/v1.0.9/tinyexr.h -o .deps/tinyexr/tinyexr.h
+          curl -fsSL https://github.com/lighttransport/tinyusdz/archive/refs/tags/v0.9.1.tar.gz \
+            | tar -xz --strip-components=1 -C .deps/tinyusdz \
+              LightUSD-0.9.1/CMakeLists.txt LightUSD-0.9.1/LICENSE LightUSD-0.9.1/cmake LightUSD-0.9.1/src
+      - name: Configure and build native Metal frame3d and libframe3d.dylib
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+            -DFRAME3D_THIN_CLI=ON \
+            -DFRAME3D_LTO=ON \
+            -DFRAME3D_FILAMENT_ROOT="$PWD/.deps/filament" \
+            -DFRAME3D_CGLTF_DIR="$PWD/.deps/cgltf" \
+            -DFRAME3D_UFBX_DIR="$PWD/.deps/ufbx" \
+            -DFRAME3D_TINYEXR_DIR="$PWD/.deps/tinyexr" \
+            -DFRAME3D_TINYUSDZ_DIR="$PWD/.deps/tinyusdz"
+          cmake --build build --parallel
+          ./build/frame3d --version
+          ./build/frame3d presets --json
+
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Vulkan SDK and vcpkg dependencies
+        shell: pwsh
+        run: |
+          choco install vulkan-sdk -y --no-progress
+          vcpkg install cli11 nlohmann-json libdeflate libwebp --triplet x64-windows-static-md
+      - name: Download pinned Filament Windows SDK & header deps
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .deps/filament, .deps/cgltf, .deps/ufbx, .deps/tinyexr, .deps/tinyusdz | Out-Null
+          Invoke-WebRequest -Uri https://github.com/google/filament/releases/download/v1.81.1/filament-v1.81.1-windows.tgz -OutFile .deps/filament.tgz
+          tar -xzf .deps/filament.tgz -C .deps/filament
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force -Path .deps/filament/include/bluevk | Out-Null
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/google/filament/v1.81.1/third_party/cgltf/cgltf.h -OutFile .deps/cgltf/cgltf.h
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/google/filament/v1.81.1/libs/bluevk/include/bluevk/BlueVK.h -OutFile .deps/filament/include/bluevk/BlueVK.h
+          if (-not ((Test-Path ".deps/filament/lib/x86_64/md/filament.lib") -or (Test-Path ".deps/filament/lib/x86_64/filament.lib"))) { throw "Filament Windows SDK lib missing" }
+          if (-not (Test-Path ".deps/filament/include/bluevk/BlueVK.h")) { throw "BlueVK.h missing" }
+          if (-not (Test-Path ".deps/filament/bin/assets/ibl/lightroom_14b/lightroom_14b_ibl.ktx")) { throw "Filament studio IBL missing" }
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.h -OutFile .deps/ufbx/ufbx.h
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.c -OutFile .deps/ufbx/ufbx.c
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/syoyo/tinyexr/v1.0.9/tinyexr.h -OutFile .deps/tinyexr/tinyexr.h
+          Invoke-WebRequest -Uri https://github.com/lighttransport/tinyusdz/archive/refs/tags/v0.9.1.tar.gz -OutFile .deps/tinyusdz.tar.gz
+          tar -xzf .deps/tinyusdz.tar.gz --strip-components=1 -C .deps/tinyusdz LightUSD-0.9.1/CMakeLists.txt LightUSD-0.9.1/LICENSE LightUSD-0.9.1/cmake LightUSD-0.9.1/src
+      - name: Configure and build frame3d.exe, frame3d.dll, and frame3d_thumb.dll
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md `
+            -DFRAME3D_BUILD_WIN_THUMBNAILER=ON `
+            -DFRAME3D_THIN_CLI=ON `
+            -DFRAME3D_LTO=ON `
+            -DFRAME3D_FILAMENT_ROOT="$PWD/.deps/filament" `
+            -DFRAME3D_CGLTF_DIR="$PWD/.deps/cgltf" `
+            -DFRAME3D_UFBX_DIR="$PWD/.deps/ufbx" `
+            -DFRAME3D_TINYEXR_DIR="$PWD/.deps/tinyexr" `
+            -DFRAME3D_TINYUSDZ_DIR="$PWD/.deps/tinyusdz"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build\Release\frame3d.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $presets = .\build\Release\frame3d.exe presets --json
+          if ($LASTEXITCODE -ne 0 -or -not ($presets -match "gallery")) { exit 1 }

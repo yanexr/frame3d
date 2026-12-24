@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "lighting": "showroom",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "none"
+  },
+  "backdrop": {
+    "mode": "radial",
+    "top_or_center": [0.95, 0.96, 0.98, 1.0],
+    "bottom_or_edge": [0.76, 0.78, 0.82, 1.0],
+    "falloff": 1.15
+  },
+  "orbit": {
+    "azimuth": 53,
+    "elevation": 18,
+    "projection": "orthographic",
+    "fov": 32,
+    "padding": 1.14
+  },
+  "explode": 0.72,
+  "explode_mode": "axial",
+  "post": {
+    "tone_mapper": "pbr-neutral",
+    "exposure": 0.04,
+    "contrast": 1.04,
+    "saturation": 1.02,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 1.1,
+    "ssao_radius": 0.2,
+    "bloom": false,
+    "vignette": true,
+    "vignette_strength": 0.1
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "lighting": "dramatic",
+  "style": {
+    "name": "clay",
+    "base_color": [0.68, 0.66, 0.63],
+    "roughness": 0.78,
+    "metallic": 0.0
+  },
+  "floor": {
+    "mode": "shadow-catcher",
+    "scale": 2.8,
+    "shadow_opacity": 0.42
+  },
+  "backdrop": {
+    "mode": "smoke",
+    "top_or_center": [0.22, 0.23, 0.27, 1.0],
+    "bottom_or_edge": [0.01, 0.011, 0.014, 1.0],
+    "falloff": 1.28
+  },
+  "orbit": {
+    "azimuth": 19,
+    "elevation": 7,
+    "projection": "perspective",
+    "fov": 27,
+    "padding": 1.26
+  },
+  "post": {
+    "tone_mapper": "agx",
+    "exposure": -0.15,
+    "contrast": 1.04,
+    "saturation": 1.03,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 1.05,
+    "ssao_radius": 0.115,
+    "bloom": false,
+    "vignette": true,
+    "vignette_strength": 0.3
+  }
+}

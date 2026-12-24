@@ -1,0 +1,6 @@
+.git
+.deps
+build
+bench/results
+site
+**/__pycache__

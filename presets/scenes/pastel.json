@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "lighting": "pastel",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "shadow-catcher",
+    "shadow_opacity": 0.25,
+    "scale": 3.6
+  },
+  "backdrop": {
+    "mode": "vertical",
+    "top_or_center": [0.82, 0.8, 0.97, 1.0],
+    "bottom_or_edge": [0.97, 0.94, 0.98, 1.0],
+    "falloff": 0.95
+  },
+  "orbit": {
+    "azimuth": 26,
+    "elevation": 13,
+    "projection": "perspective",
+    "fov": 34,
+    "padding": 1.22
+  },
+  "post": {
+    "tone_mapper": "pbr-neutral",
+    "exposure": 0.06,
+    "contrast": 1.0,
+    "saturation": 1.05,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 0.85,
+    "ssao_radius": 0.2,
+    "bloom": false,
+    "vignette": false
+  }
+}

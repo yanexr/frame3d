@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "environment": "procedural:neutral",
+  "intensity": 30000,
+  "background": [
+    0,
+    0,
+    0,
+    0
+  ]
+}

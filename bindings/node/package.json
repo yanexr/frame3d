@@ -1,0 +1,21 @@
+{
+  "name": "frame3d",
+  "version": "2.0.0",
+  "description": "High-throughput headless 3D renderer and inspector client backed by warm frame3d batch workers",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "license": "MIT"
+}

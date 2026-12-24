@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "mode": "explode",
+  "start_azimuth": 35,
+  "elevation": 22,
+  "explode_mode": "axial",
+  "explode_max": 0.72,
+  "frames": 48
+}

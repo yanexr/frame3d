@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "lighting": "rim",
+  "floor": {
+    "mode": "none"
+  },
+  "backdrop": {
+    "mode": "radial",
+    "top_or_center": [0.135, 0.145, 0.2, 1],
+    "bottom_or_edge": [0.008, 0.01, 0.022, 1],
+    "falloff": 1.12
+  },
+  "orbit": {
+    "azimuth": 34,
+    "elevation": 6,
+    "projection": "perspective",
+    "fov": 27,
+    "padding": 1.24
+  },
+  "post": {
+    "tone_mapper": "agx",
+    "ssao": true,
+    "contrast": 1.08,
+    "saturation": 1.12
+  }
+}

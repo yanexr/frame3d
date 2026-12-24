@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "environment": "overcast.jpg",
+  "intensity": 26500,
+  "background": [0.68, 0.74, 0.82, 1],
+  "shadow_map_size": 2048,
+  "shadow_softness": 0.072,
+  "lights": [
+    {
+      "direction": [0.59, -0.84, -0.52],
+      "color": [1, 0.94, 0.87],
+      "intensity": 82000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [-0.62, -0.52, -0.65],
+      "color": [1, 0.98, 0.955],
+      "intensity": 35000,
+      "cast_shadows": false
+    }
+  ]
+}

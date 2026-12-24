@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "lighting": "neon",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "satin",
+    "color": [0.055, 0.068, 0.082],
+    "roughness": 0.34,
+    "clear_coat": 0.015,
+    "reflection": 0.44,
+    "scale": 3.45
+  },
+  "backdrop": {
+    "mode": "solid"
+  },
+  "orbit": {
+    "azimuth": 28,
+    "elevation": 15,
+    "projection": "perspective",
+    "fov": 27,
+    "padding": 1.26
+  },
+  "post": {
+    "tone_mapper": "agx",
+    "exposure": 0.08,
+    "contrast": 1.04,
+    "saturation": 1.03,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 1.05,
+    "ssao_radius": 0.115,
+    "bloom": false,
+    "vignette": true,
+    "vignette_strength": 0.41
+  }
+}

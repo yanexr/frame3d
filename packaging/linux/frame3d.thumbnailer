@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=frame3d
+Exec=frame3d render %i --transparent --size %s --max-texture-size 512 --format png --force -o %o
+MimeType=model/gltf-binary;model/gltf+json;model/stl;model/obj;model/3mf;application/vnd.ms-package.3dmanufacturing-3dmodel+xml;application/x-fbx;application/octet-stream+fbx;model/x-ply;application/x-ply;model/vnd.usdz+zip;model/vnd.usd;

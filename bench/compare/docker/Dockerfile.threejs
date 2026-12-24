@@ -1,0 +1,10 @@
+FROM node:22-slim
+
+WORKDIR /bench
+RUN npm init -y \
+    && npm install --no-audit --no-fund three@0.187.0 playwright@1.52.0 \
+    && npx playwright install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY threejs_bench.mjs /bench/threejs_bench.mjs
+ENTRYPOINT ["node", "/bench/threejs_bench.mjs"]

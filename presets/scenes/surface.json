@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "lighting": "raking",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "none"
+  },
+  "backdrop": {
+    "mode": "solid"
+  },
+  "orbit": {
+    "azimuth": -33.34,
+    "elevation": 49.13,
+    "projection": "perspective",
+    "padding": 1,
+    "zoom": 3.33,
+    "fov": 20.42
+  },
+  "post": {
+    "tone_mapper": "pbr-neutral",
+    "exposure": 0.0,
+    "contrast": 1,
+    "saturation": 0.85,
+    "ssao": true,
+    "ssao_intensity": 1.5,
+    "ssao_radius": 0.1,
+    "bloom": false,
+    "vignette": false
+  },
+  "material_overrides": {
+    "folds": {
+      "orbit": {
+        "azimuth": -9,
+        "elevation": 90,
+        "zoom": 4.26,
+        "fov": 12
+      },
+      "post": {
+        "saturation": 0.71,
+        "ssao_intensity": 1.5,
+        "ssao_radius": 0.1,
+        "contrast": 1.025,
+        "exposure": 0.16,
+        "msaa": 1
+      },
+      "lighting": "swatch"
+    }
+  }
+}

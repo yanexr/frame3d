@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "lighting": "neutral",
+  "floor": {
+    "mode": "none"
+  },
+  "orbit": {
+    "azimuth": 30,
+    "elevation": 12,
+    "projection": "perspective",
+    "fov": 24,
+    "padding": 1.16
+  }
+}

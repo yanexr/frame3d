@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "lighting": "museum",
+  "floor": {
+    "mode": "shadow-catcher",
+    "shadow_opacity": 0.32,
+    "scale": 2.1
+  },
+  "backdrop": {
+    "mode": "smoke",
+    "top_or_center": [0.4, 0.3, 0.2, 1],
+    "bottom_or_edge": [0.035, 0.025, 0.02, 1],
+    "falloff": 1.12
+  },
+  "orbit": {
+    "azimuth": 17,
+    "elevation": 7,
+    "projection": "perspective",
+    "fov": 24,
+    "padding": 1.19
+  },
+  "post": {
+    "tone_mapper": "agx",
+    "ssao": true,
+    "ssao_radius": 0.15,
+    "contrast": 1.06,
+    "vignette": true,
+    "vignette_strength": 0.26
+  }
+}

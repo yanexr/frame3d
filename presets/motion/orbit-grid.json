@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "mode": "orbit-grid",
+  "start_azimuth": 0,
+  "elevation": 0,
+  "elevations": [
+    0,
+    15,
+    30,
+    45
+  ],
+  "sweep_degrees": 360,
+  "frames": 36
+}

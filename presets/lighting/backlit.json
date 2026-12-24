@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "environment": "procedural:low-key",
+  "intensity": 11000,
+  "background": [0.001, 0.001, 0.002, 1],
+  "shadow_map_size": 1024,
+  "shadow_softness": 0.065,
+  "lights": [
+    {
+      "direction": [0.25, -0.65, 0.88],
+      "color": [1, 0.69, 0.32],
+      "intensity": 84000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [-0.4, -0.54, -0.84],
+      "color": [0.45, 0.88, 1],
+      "intensity": 29500,
+      "cast_shadows": false
+    }
+  ],
+  "spot_lights": [
+    {
+      "position": [0.2, 1.65, -2.25],
+      "target": [0, -0.6, 0],
+      "color": [1, 0.58, 0.18],
+      "intensity": 150000,
+      "falloff": 7,
+      "inner_cone_degrees": 12,
+      "outer_cone_degrees": 39,
+      "cast_shadows": false
+    }
+  ]
+}

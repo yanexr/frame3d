@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "lighting": "blueprint",
+  "style": {
+    "name": "blueprint"
+  },
+  "floor": {
+    "mode": "none"
+  },
+  "backdrop": {
+    "mode": "solid"
+  },
+  "orbit": {
+    "azimuth": 45,
+    "elevation": 35.264,
+    "projection": "orthographic",
+    "padding": 1.14
+  }
+}

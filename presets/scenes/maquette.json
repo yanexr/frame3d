@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "lighting": "studio-sweep",
+  "style": {
+    "name": "clay",
+    "base_color": [0.78, 0.77, 0.74],
+    "roughness": 0.94
+  },
+  "floor": {
+    "mode": "shadow-catcher",
+    "shadow_opacity": 0.35,
+    "scale": 3.4
+  },
+  "backdrop": {
+    "mode": "radial",
+    "top_or_center": [1, 0.995, 0.96, 1],
+    "bottom_or_edge": [0.82, 0.8, 0.76, 1]
+  },
+  "orbit": {
+    "azimuth": 45,
+    "elevation": 35.264,
+    "projection": "orthographic",
+    "padding": 1.15
+  },
+  "post": {
+    "tone_mapper": "pbr-neutral",
+    "exposure": -0.3,
+    "contrast": 1.08,
+    "saturation": 1.0,
+    "ssao": true,
+    "ssao_intensity": 1.1,
+    "ssao_radius": 0.14,
+    "bloom": false,
+    "vignette": false
+  }
+}

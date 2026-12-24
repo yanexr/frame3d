@@ -1,0 +1,6 @@
+FRAME3D_2.0 {
+    global:
+        frame3d_*;
+    local:
+        *;
+};

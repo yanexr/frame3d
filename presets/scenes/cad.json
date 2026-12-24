@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "lighting": "cad",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "shadow-catcher",
+    "shadow_opacity": 0.21,
+    "scale": 3.4
+  },
+  "backdrop": {
+    "mode": "vertical",
+    "top_or_center": [0.92, 0.94, 0.96, 1.0],
+    "bottom_or_edge": [0.76, 0.79, 0.84, 1.0],
+    "falloff": 1.0
+  },
+  "orbit": {
+    "azimuth": 45,
+    "elevation": 35.264,
+    "projection": "orthographic",
+    "padding": 1.15
+  },
+  "post": {
+    "tone_mapper": "pbr-neutral",
+    "exposure": 0.0,
+    "contrast": 1.02,
+    "saturation": 1.0,
+    "ssao": true,
+    "ssao_intensity": 1.0,
+    "ssao_radius": 0.2,
+    "bloom": false,
+    "vignette": false
+  }
+}

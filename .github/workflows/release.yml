@@ -1,0 +1,390 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v2.*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: runtime
+            suffix: vulkan
+            platforms: linux/amd64,linux/arm64
+          - target: cpu
+            suffix: cpu
+            platforms: linux/amd64,linux/arm64
+          - target: cpu-swiftshader
+            suffix: cpu-swiftshader
+            platforms: linux/amd64
+          - target: server
+            suffix: server
+            platforms: linux/amd64,linux/arm64
+          - target: server-swiftshader
+            suffix: server-swiftshader
+            platforms: linux/amd64
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Compute versioned Docker tag (floating tags promoted only after all release checks pass)
+        id: tags
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          repo="ghcr.io/${GITHUB_REPOSITORY}"
+          suffix="${{ matrix.suffix }}"
+          echo "tags=${repo}:${ver}-${suffix}" >> "$GITHUB_OUTPUT"
+      - name: Build and push staged ${{ matrix.target }} (${{ matrix.platforms }})
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: ${{ matrix.platforms }}
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  linux-bundle:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x64
+            wheel_arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            wheel_arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - name: Extract Linux ${{ matrix.arch }} binary, C ABI library, headers, thumbnailer, and Python wheel
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          docker build --target build --build-arg FRAME3D_THIN_CLI=ON -t frame3d:release-thin .
+          stage="dist/frame3d-linux-${{ matrix.arch }}"
+          mkdir -p "$stage/bin" "$stage/lib" "$stage/include/frame3d"
+          cid=$(docker create frame3d:release-thin)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          docker cp "$cid:/install/bin/frame3d" "$stage/bin/"
+          docker cp "$cid:/install/lib/libframe3d.so" "$stage/lib/"
+          docker cp "$cid:/install/lib/libframe3d.so.2" "$stage/lib/"
+          docker cp "$cid:/install/lib/libframe3d.so.2.0.0" "$stage/lib/"
+          docker cp "$cid:/install/share" "$stage/share"
+          # Bundle non-system companion shared libraries (e.g. libc++, libc++abi) next to libframe3d.so
+          # so the extracted bundle and wheel run on clean Linux hosts without libc++1 installed.
+          docker run --rm --entrypoint sh frame3d:release-thin -c '
+            ldd /install/lib/libframe3d.so.2.0.0 | awk "/=> \// { print \$3 }" | sort -u
+          ' > runtime-libs.txt
+          extra_lib_args=()
+          while IFS= read -r libpath; do
+            base=$(basename "$libpath")
+            case "$base" in
+              libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libgcc_s.so.*|libvulkan.so.*|ld-linux*.so.*|libframe3d.so*)
+                continue
+                ;;
+            esac
+            docker cp -L "$cid:$libpath" "$stage/lib/$base"
+            extra_lib_args+=(--extra-lib "$stage/lib/$base")
+          done < runtime-libs.txt
+          docker rm "$cid"
+          trap - EXIT
+          test -f "$stage/lib/libframe3d.so.2.0.0"
+          test -e "$stage/lib/libframe3d.so.2"
+          test -e "$stage/lib/libframe3d.so"
+          cp include/frame3d/frame3d_c.h "$stage/include/frame3d/"
+          cp packaging/linux/frame3d.thumbnailer packaging/linux/frame3d-mime.xml packaging/linux/install-thumbnailer.sh "$stage/"
+          chmod +x "$stage/bin/frame3d" "$stage/install-thumbnailer.sh"
+          tar -C dist -czf "frame3d-linux-${{ matrix.arch }}.tar.gz" "frame3d-linux-${{ matrix.arch }}"
+
+          # Determine actual maximum GLIBC symbol version required by libframe3d so the wheel tag is truthful.
+          max_glibc=$(docker run --rm --entrypoint sh frame3d:release-thin -c '
+            objdump -T /install/lib/libframe3d.so.2.0.0 \
+              | grep -oE "GLIBC_[0-9]+\.[0-9]+" \
+              | sed "s/GLIBC_//" | sort -V | tail -n 1
+          ')
+          glibc_tag=$(printf '%s' "${max_glibc:-2.39}" | tr '.' '_')
+          wheel_tag="manylinux_${glibc_tag}_${{ matrix.wheel_arch }}"
+          echo "Detected max GLIBC requirement: ${max_glibc} -> wheel tag: ${wheel_tag}"
+
+          docker build --target build --build-arg FRAME3D_THIN_CLI=OFF -t frame3d:release-wheel .
+          cid2=$(docker create frame3d:release-wheel)
+          mkdir -p wheel-lib
+          docker cp -L "$cid2:/install/lib/libframe3d.so.2.0.0" wheel-lib/libframe3d.so.2
+          docker rm "$cid2"
+          python3 tools/build-wheel.py bindings/python wheel-lib/libframe3d.so.2 "$stage/share/frame3d" \
+            "$wheel_tag" wheels --version "$ver" "${extra_lib_args[@]}"
+      - name: Smoke-test extracted Linux tarball and wheel in a clean container
+        run: |
+          set -euo pipefail
+          smoke_dir=$(mktemp -d)
+          tar -xzf "frame3d-linux-${{ matrix.arch }}.tar.gz" -C "$smoke_dir"
+          bundle="$smoke_dir/frame3d-linux-${{ matrix.arch }}"
+          docker run --rm -v "$bundle:/opt/frame3d:ro" -v "$PWD/wheels:/wheels:ro" \
+            debian:trixie-slim sh -c '
+              set -eu
+              apt-get update -qq && apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1 python3 >/dev/null
+              export VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1)
+              /opt/frame3d/bin/frame3d --version
+              /opt/frame3d/bin/frame3d presets --json | grep -q gallery
+              printf "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid t\n" > /tmp/t.stl
+              /opt/frame3d/bin/frame3d render /tmp/t.stl --size 48 -o /tmp/t.png
+              test -s /tmp/t.png
+              python3 -c "import os, sys, tempfile, zipfile; td=tempfile.mkdtemp(); w=[f for f in os.listdir(\"/wheels\") if f.endswith(\".whl\")][0]; zipfile.ZipFile(\"/wheels/\"+w).extractall(td); sys.path.insert(0, td); import frame3d; r=frame3d.Renderer(); a=frame3d.Asset.load(\"/tmp/t.stl\"); img=r.render_rgba(a, size=48); assert len(img.pixels)==48*48*4; print(\"wheel ok:\", frame3d.version())"
+            '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle-${{ matrix.arch }}
+          path: |
+            frame3d-linux-${{ matrix.arch }}.tar.gz
+            wheels/*.whl
+
+  macos-bundle:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Homebrew dependencies
+        run: brew install cmake ninja cli11 nlohmann-json libdeflate webp
+      - name: Download pinned Filament macOS SDK & header deps
+        run: |
+          set -euo pipefail
+          mkdir -p .deps/filament .deps/cgltf .deps/ufbx .deps/tinyexr .deps/tinyusdz
+          curl -fsSL https://github.com/google/filament/releases/download/v1.81.1/filament-v1.81.1-mac.tgz | tar -xz --strip-components=1 -C .deps/filament
+          test -f .deps/filament/lib/universal/libfilament.a || test -f .deps/filament/lib/arm64/libfilament.a
+          test -f .deps/filament/bin/assets/ibl/lightroom_14b/lightroom_14b_ibl.ktx
+          curl -fsSL https://raw.githubusercontent.com/google/filament/v1.81.1/third_party/cgltf/cgltf.h -o .deps/cgltf/cgltf.h
+          curl -fsSL https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.h -o .deps/ufbx/ufbx.h
+          curl -fsSL https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.c -o .deps/ufbx/ufbx.c
+          curl -fsSL https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/LICENSE -o .deps/ufbx/LICENSE
+          curl -fsSL https://raw.githubusercontent.com/syoyo/tinyexr/v1.0.9/tinyexr.h -o .deps/tinyexr/tinyexr.h
+          curl -fsSL https://github.com/lighttransport/tinyusdz/archive/refs/tags/v0.9.1.tar.gz \
+            | tar -xz --strip-components=1 -C .deps/tinyusdz \
+              LightUSD-0.9.1/CMakeLists.txt LightUSD-0.9.1/LICENSE LightUSD-0.9.1/cmake LightUSD-0.9.1/src
+      - name: Build native Metal binary, libframe3d.dylib, tarball, and Python wheel
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+            -DFRAME3D_THIN_CLI=ON \
+            -DFRAME3D_LTO=ON \
+            -DFRAME3D_FILAMENT_ROOT="$PWD/.deps/filament" \
+            -DFRAME3D_CGLTF_DIR="$PWD/.deps/cgltf" \
+            -DFRAME3D_UFBX_DIR="$PWD/.deps/ufbx" \
+            -DFRAME3D_TINYEXR_DIR="$PWD/.deps/tinyexr" \
+            -DFRAME3D_TINYUSDZ_DIR="$PWD/.deps/tinyusdz"
+          cmake --build build --parallel
+          cmake --install build --prefix dist/frame3d-macos-arm64 --strip
+          # Verify zero Homebrew or /usr/local dynamic library dependencies remain.
+          otool -L dist/frame3d-macos-arm64/bin/frame3d dist/frame3d-macos-arm64/lib/libframe3d.2.dylib
+          if otool -L dist/frame3d-macos-arm64/lib/libframe3d.2.dylib | grep -E '/opt/homebrew|/usr/local'; then
+            echo "ERROR: libframe3d.2.dylib links non-system Homebrew dylibs" >&2
+            exit 1
+          fi
+          tar -C dist -czf frame3d-macos-arm64.tar.gz frame3d-macos-arm64
+          python3 tools/build-wheel.py bindings/python dist/frame3d-macos-arm64/lib/libframe3d.2.dylib \
+            dist/frame3d-macos-arm64/share/frame3d macosx_14_0_arm64 wheels --version "$ver"
+      - name: Smoke-test extracted macOS tarball and wheel outside the build tree
+        run: |
+          set -euo pipefail
+          smoke_dir=$(mktemp -d)
+          tar -xzf frame3d-macos-arm64.tar.gz -C "$smoke_dir"
+          "$smoke_dir/frame3d-macos-arm64/bin/frame3d" --version
+          "$smoke_dir/frame3d-macos-arm64/bin/frame3d" presets --json | grep -q gallery
+          python3 -m venv "$smoke_dir/venv"
+          "$smoke_dir/venv/bin/pip" install --no-deps wheels/*.whl
+          "$smoke_dir/venv/bin/python" -c "import frame3d; print(frame3d.version())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-bundle
+          path: |
+            frame3d-macos-arm64.tar.gz
+            wheels/*.whl
+
+  windows-bundle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Vulkan SDK, Inno Setup, and vcpkg dependencies
+        shell: pwsh
+        run: |
+          choco install vulkan-sdk innosetup -y --no-progress
+          vcpkg install cli11 nlohmann-json libdeflate libwebp --triplet x64-windows-static-md
+      - name: Download pinned Filament Windows SDK & header deps
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .deps/filament, .deps/cgltf, .deps/ufbx, .deps/tinyexr, .deps/tinyusdz | Out-Null
+          Invoke-WebRequest -Uri https://github.com/google/filament/releases/download/v1.81.1/filament-v1.81.1-windows.tgz -OutFile .deps/filament.tgz
+          tar -xzf .deps/filament.tgz -C .deps/filament
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force -Path .deps/filament/include/bluevk | Out-Null
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/google/filament/v1.81.1/third_party/cgltf/cgltf.h -OutFile .deps/cgltf/cgltf.h
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/google/filament/v1.81.1/libs/bluevk/include/bluevk/BlueVK.h -OutFile .deps/filament/include/bluevk/BlueVK.h
+          if (-not ((Test-Path ".deps/filament/lib/x86_64/md/filament.lib") -or (Test-Path ".deps/filament/lib/x86_64/filament.lib"))) { throw "Filament Windows SDK lib missing" }
+          if (-not (Test-Path ".deps/filament/include/bluevk/BlueVK.h")) { throw "BlueVK.h missing" }
+          if (-not (Test-Path ".deps/filament/bin/assets/ibl/lightroom_14b/lightroom_14b_ibl.ktx")) { throw "Filament studio IBL missing" }
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.h -OutFile .deps/ufbx/ufbx.h
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/ufbx/ufbx/v0.21.1/ufbx.c -OutFile .deps/ufbx/ufbx.c
+          Invoke-WebRequest -Uri https://raw.githubusercontent.com/syoyo/tinyexr/v1.0.9/tinyexr.h -OutFile .deps/tinyexr/tinyexr.h
+          Invoke-WebRequest -Uri https://github.com/lighttransport/tinyusdz/archive/refs/tags/v0.9.1.tar.gz -OutFile .deps/tinyusdz.tar.gz
+          tar -xzf .deps/tinyusdz.tar.gz --strip-components=1 -C .deps/tinyusdz LightUSD-0.9.1/CMakeLists.txt LightUSD-0.9.1/LICENSE LightUSD-0.9.1/cmake LightUSD-0.9.1/src
+      - name: Build Windows binaries, C ABI DLL, and Explorer shell extension
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md `
+            -DFRAME3D_BUILD_WIN_THUMBNAILER=ON `
+            -DFRAME3D_THIN_CLI=ON `
+            -DFRAME3D_LTO=ON `
+            -DFRAME3D_FILAMENT_ROOT="$PWD/.deps/filament" `
+            -DFRAME3D_CGLTF_DIR="$PWD/.deps/cgltf" `
+            -DFRAME3D_UFBX_DIR="$PWD/.deps/ufbx" `
+            -DFRAME3D_TINYEXR_DIR="$PWD/.deps/tinyexr" `
+            -DFRAME3D_TINYUSDZ_DIR="$PWD/.deps/tinyusdz"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package portable ZIP, 1-click Inno Setup installer, and Python wheel
+        shell: pwsh
+        run: |
+          $stage = "$PWD\dist\frame3d-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage, "$stage\include\frame3d" | Out-Null
+          Copy-Item build\Release\frame3d.exe, build\Release\frame3d.dll, build\windows\thumbnailer\Release\frame3d_thumb.dll, windows\thumbnailer\frame3d.propdesc $stage
+          Copy-Item build\share "$stage\share" -Recurse
+          Copy-Item include\frame3d\frame3d_c.h "$stage\include\frame3d\"
+          Copy-Item windows\thumbnailer\install-windows-thumbnails.ps1, windows\thumbnailer\Install-Thumbnails.bat, windows\thumbnailer\Uninstall-Thumbnails.bat $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath "$PWD\frame3d-windows-x64.zip" -Force
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+          $iscc = if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") { "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" } else { "iscc" }
+          & $iscc "/DMyAppVersion=$ver" "/DStageDir=$stage" "/O$PWD" windows\installer\frame3d.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$PWD\Frame3D-Setup-windows-x64.exe")) { throw "Inno Setup did not produce Frame3D-Setup-windows-x64.exe" }
+          python tools/build-wheel.py bindings/python "$stage\frame3d.dll" "$stage\share\frame3d" win_amd64 wheels --version $ver
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Smoke-test extracted Windows ZIP and wheel outside the build tree
+        shell: pwsh
+        run: |
+          $smoke = Join-Path $env:RUNNER_TEMP "frame3d-smoke"
+          Expand-Archive -Path "$PWD\frame3d-windows-x64.zip" -DestinationPath $smoke -Force
+          & "$smoke\frame3d.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $presets = & "$smoke\frame3d.exe" presets --json
+          if ($LASTEXITCODE -ne 0 -or -not ($presets -match "gallery")) { exit 1 }
+          $venv = Join-Path $env:RUNNER_TEMP "frame3d-venv"
+          python -m venv $venv
+          $whl = (Get-ChildItem wheels\*.whl | Select-Object -First 1).FullName
+          & "$venv\Scripts\pip.exe" install --no-deps $whl
+          & "$venv\Scripts\python.exe" -c "import frame3d; print(frame3d.version())"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-bundle
+          path: |
+            Frame3D-Setup-windows-x64.exe
+            frame3d-windows-x64.zip
+            wheels/*.whl
+
+  publish-release:
+    needs: [docker, linux-bundle, macos-bundle, windows-bundle]
+    runs-on: ubuntu-latest
+    env:
+      HAS_HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-bundle*'
+          path: release-assets
+          merge-multiple: true
+      - name: Verify release assets, generate SHA256SUMS.txt and Homebrew formula
+        run: |
+          set -euo pipefail
+          cd release-assets
+          if [ -d wheels ]; then mv wheels/*.whl . && rmdir wheels; fi
+          ver="${GITHUB_REF_NAME#v}"
+          for required in \
+            frame3d-linux-x64.tar.gz \
+            frame3d-linux-arm64.tar.gz \
+            frame3d-macos-arm64.tar.gz \
+            frame3d-windows-x64.zip \
+            Frame3D-Setup-windows-x64.exe \
+            "frame3d-${ver}-py3-none-macosx_14_0_arm64.whl" \
+            "frame3d-${ver}-py3-none-win_amd64.whl"; do
+            if [ ! -s "$required" ]; then
+              echo "ERROR: missing or empty release asset: $required" >&2
+              exit 1
+            fi
+          done
+          for arch in x86_64 aarch64; do
+            matches=(frame3d-"${ver}"-py3-none-manylinux_*_"${arch}".whl)
+            if [ "${#matches[@]}" -ne 1 ] || [ ! -s "${matches[0]}" ]; then
+              echo "ERROR: expected exactly one non-empty Linux ${arch} wheel for v${ver}" >&2
+              exit 1
+            fi
+          done
+          mac_sha=$(sha256sum frame3d-macos-arm64.tar.gz | awk '{print $1}')
+          lx64_sha=$(sha256sum frame3d-linux-x64.tar.gz | awk '{print $1}')
+          larm_sha=$(sha256sum frame3d-linux-arm64.tar.gz | awk '{print $1}')
+          sed -e "s/version \".*\"/version \"${ver}\"/" \
+              -e "s/REPLACE_WITH_MACOS_SHA256/${mac_sha}/" \
+              -e "s/REPLACE_WITH_LINUX_X64_SHA256/${lx64_sha}/" \
+              -e "s/REPLACE_WITH_LINUX_ARM64_SHA256/${larm_sha}/" \
+              ../packaging/homebrew/frame3d.rb > frame3d.rb
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+      - name: Promote floating Docker tags after all release assets are verified
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          major="${ver%%.*}"
+          repo="ghcr.io/${GITHUB_REPOSITORY}"
+          for suffix in vulkan cpu cpu-swiftshader server server-swiftshader; do
+            src="${repo}:${ver}-${suffix}"
+            docker buildx imagetools create -t "${repo}:${suffix}" -t "${repo}:${major}-${suffix}" "$src"
+          done
+          docker buildx imagetools create -t "${repo}:latest" -t "${repo}:${ver}" -t "${repo}:${major}" "${repo}:${ver}-cpu"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          gh release create "${{ github.ref_name }}" --generate-notes *
+      - name: Update Homebrew tap (optional, when HOMEBREW_TAP_TOKEN secret is set)
+        if: ${{ env.HAS_HOMEBREW_TAP_TOKEN == 'true' }}
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/${{ github.repository_owner }}/homebrew-tap.git" tap
+          mkdir -p tap/Formula
+          cp release-assets/frame3d.rb tap/Formula/frame3d.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/frame3d.rb
+          if ! git diff --cached --quiet; then
+            git commit -m "frame3d ${{ github.ref_name }}"
+            git push
+          fi

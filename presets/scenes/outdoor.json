@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "lighting": "outdoor",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "matte",
+    "color": [0.73, 0.72, 0.69],
+    "roughness": 0.95,
+    "scale": 7
+  },
+  "backdrop": {
+    "mode": "vertical",
+    "top_or_center": [0.32, 0.56, 0.81, 1],
+    "bottom_or_edge": [0.95, 0.96, 0.96, 1],
+    "falloff": 0.85
+  },
+  "orbit": {
+    "azimuth": 32,
+    "elevation": 14,
+    "projection": "perspective",
+    "fov": 34,
+    "padding": 1.26
+  },
+  "post": {
+    "tone_mapper": "pbr-neutral",
+    "exposure": 0.05,
+    "contrast": 1.025,
+    "saturation": 1,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 1.15,
+    "ssao_radius": 0.145,
+    "bloom": false,
+    "vignette": false,
+    "vignette_strength": 0.14
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "environment": "procedural:color-gels",
+  "intensity": 9000,
+  "background": [0.001, 0.001, 0.002, 1],
+  "shadow_map_size": 1024,
+  "shadow_softness": 0.065,
+  "lights": [
+    {
+      "direction": [0.07, -0.8, -0.73],
+      "color": [0.94, 0.97, 1],
+      "intensity": 36000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [0.66, -0.32, 0.66],
+      "color": [0.7, 0.08, 0.95],
+      "intensity": 4500,
+      "cast_shadows": false
+    }
+  ],
+  "spot_lights": [
+    {
+      "position": [-1.42, 1.22, 0.6],
+      "target": [-0.78, -0.67, 0.45],
+      "color": [0.015, 0.95, 0.69],
+      "intensity": 145000,
+      "falloff": 7,
+      "inner_cone_degrees": 10,
+      "outer_cone_degrees": 36,
+      "cast_shadows": false
+    },
+    {
+      "position": [1.54, 1.45, -0.6],
+      "target": [0.72, -0.66, -0.28],
+      "color": [0.08, 0.14, 1],
+      "intensity": 157000,
+      "falloff": 7,
+      "inner_cone_degrees": 11,
+      "outer_cone_degrees": 38,
+      "cast_shadows": false
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="model/gltf-binary">
+    <comment>glTF Binary 3D Model</comment>
+    <glob pattern="*.glb"/>
+  </mime-type>
+  <mime-type type="model/gltf+json">
+    <comment>glTF 3D Model</comment>
+    <glob pattern="*.gltf"/>
+  </mime-type>
+  <mime-type type="model/3mf">
+    <comment>3D Manufacturing Format</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.3mf"/>
+  </mime-type>
+  <mime-type type="application/x-fbx">
+    <comment>Autodesk FBX 3D Model</comment>
+    <glob pattern="*.fbx"/>
+  </mime-type>
+  <mime-type type="model/x-ply">
+    <comment>Polygon File Format 3D Mesh</comment>
+    <glob pattern="*.ply"/>
+  </mime-type>
+  <mime-type type="model/vnd.usdz+zip">
+    <comment>Universal Scene Description Archive</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.usdz"/>
+  </mime-type>
+  <mime-type type="model/vnd.usd">
+    <comment>Universal Scene Description 3D Scene</comment>
+    <glob pattern="*.usd"/>
+    <glob pattern="*.usda"/>
+    <glob pattern="*.usdc"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,15 @@
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip libegl1 libgl1 libgl1-mesa-dri libglx-mesa0 \
+    libopengl0 libx11-6 libxext6 libxrender1 libxt6 libgomp1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip3 install --no-cache-dir --break-system-packages f3d==4.0.1
+
+ENV LIBGL_ALWAYS_SOFTWARE=1 \
+    GALLIUM_DRIVER=llvmpipe \
+    LP_NUM_THREADS=4
+
+WORKDIR /bench
+COPY f3d_warm_bench.py /bench/f3d_warm_bench.py
+ENTRYPOINT ["python3", "/bench/f3d_warm_bench.py"]

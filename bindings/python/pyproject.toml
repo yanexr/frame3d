@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frame3d"
+version = "2.0.0"
+description = "High-throughput headless 3D renderer and inspector powered by Filament/Vulkan"
+readme = "../../README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+pil = ["Pillow>=10.0"]
+numpy = ["numpy>=1.24"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["frame3d*"]

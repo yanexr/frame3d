@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "mode": "showcase",
+  "start_azimuth": 32,
+  "sweep_degrees": 26,
+  "elevation": 18,
+  "elevation_swing": 6,
+  "frames": 24
+}

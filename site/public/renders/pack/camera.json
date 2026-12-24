@@ -1,0 +1,119 @@
+{
+  "depth_encoding": {
+    "axis": "camera_forward",
+    "background": 0,
+    "levels": 16777215,
+    "preview": "near_white",
+    "quantization_range": "camera_clip_planes",
+    "units": "scene"
+  },
+  "frames": [
+    {
+      "camera": {
+        "cx": 360.0,
+        "cy": 360.0,
+        "depth_far": 0.5839380810767176,
+        "depth_near": 0.37448841935152316,
+        "far": 5.183099501068143,
+        "fov_y_degrees": 26.000000000000004,
+        "fx": 1559.331314742296,
+        "fy": 1559.331314742296,
+        "height": 720,
+        "near": 0.11172213686614973,
+        "orthographic_height": 2.0,
+        "position": [
+          0.258313494165306,
+          0.12347914061985721,
+          0.44278093099768856
+        ],
+        "projection": "perspective",
+        "target": [
+          -0.0005282080196518751,
+          -0.0005503752010367375,
+          0.05903232631487114
+        ],
+        "up": [
+          -0.14472977330440476,
+          0.9659258262890684,
+          -0.21457071288280766
+        ],
+        "width": 720
+      },
+      "depth": "depth.png",
+      "depth_z": "depth.pfm",
+      "frame": 0,
+      "normals": "normals.png",
+      "part_id": "part-id.png",
+      "rgb": "rgb.png"
+    }
+  ],
+  "model": "zenit_6_camera.glb",
+  "parts": [
+    {
+      "color": "#800000",
+      "name": "Object_2",
+      "node": 2,
+      "part": 0
+    },
+    {
+      "color": "#008000",
+      "name": "Object_3",
+      "node": 3,
+      "part": 1
+    },
+    {
+      "color": "#808000",
+      "name": "Object_4",
+      "node": 4,
+      "part": 2
+    },
+    {
+      "color": "#000080",
+      "name": "Object_5",
+      "node": 5,
+      "part": 3
+    },
+    {
+      "color": "#800080",
+      "name": "Object_6",
+      "node": 6,
+      "part": 4
+    },
+    {
+      "color": "#008080",
+      "name": "Object_7",
+      "node": 7,
+      "part": 5
+    },
+    {
+      "color": "#808080",
+      "name": "Object_8",
+      "node": 8,
+      "part": 6
+    },
+    {
+      "color": "#400000",
+      "name": "Object_9",
+      "node": 9,
+      "part": 7
+    },
+    {
+      "color": "#c00000",
+      "name": "Object_10",
+      "node": 10,
+      "part": 8
+    },
+    {
+      "color": "#408000",
+      "name": "Object_11",
+      "node": 11,
+      "part": 9
+    },
+    {
+      "color": "#c08000",
+      "name": "Object_12",
+      "node": 12,
+      "part": 10
+    }
+  ]
+}

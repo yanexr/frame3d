@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "lighting": "split",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "satin",
+    "color": [0.18, 0.215, 0.26],
+    "roughness": 0.32,
+    "clear_coat": 0.08,
+    "reflection": 0.6,
+    "scale": 5.5
+  },
+  "backdrop": {
+    "mode": "solid"
+  },
+  "orbit": {
+    "azimuth": 28,
+    "elevation": 11,
+    "projection": "perspective",
+    "fov": 27,
+    "padding": 1.26
+  },
+  "post": {
+    "tone_mapper": "agx",
+    "exposure": 0.08,
+    "contrast": 1.04,
+    "saturation": 1.03,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 1.05,
+    "ssao_radius": 0.115,
+    "bloom": false,
+    "vignette": true,
+    "vignette_strength": 0.24
+  }
+}

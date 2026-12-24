@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "start_azimuth": 35,
+  "sweep_degrees": 360,
+  "elevation": 22,
+  "frames": 24
+}

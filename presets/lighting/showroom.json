@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "environment": "procedural:showroom",
+  "intensity": 26000,
+  "background": [0.32, 0.34, 0.37, 1],
+  "shadow_map_size": 1024,
+  "shadow_softness": 0.09,
+  "lights": [
+    {
+      "direction": [-0.35, -0.90, -0.35],
+      "color": [1.0, 0.99, 0.98],
+      "intensity": 52000,
+      "cast_shadows": true
+    },
+    {
+      "direction": [0.60, -0.45, 0.65],
+      "color": [0.92, 0.95, 1.0],
+      "intensity": 22000,
+      "cast_shadows": false
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "lighting": "backlit",
+  "style": {
+    "name": "pbr"
+  },
+  "floor": {
+    "mode": "glossy",
+    "color": [0.115, 0.09, 0.052],
+    "roughness": 0.26,
+    "clear_coat": 0.08,
+    "reflection": 0.48,
+    "scale": 4.1
+  },
+  "backdrop": {
+    "mode": "slit",
+    "top_or_center": [1, 0.82, 0.52, 1],
+    "bottom_or_edge": [0.035, 0.026, 0.014, 1]
+  },
+  "orbit": {
+    "azimuth": 24,
+    "elevation": 11,
+    "projection": "perspective",
+    "fov": 27,
+    "padding": 1.26
+  },
+  "post": {
+    "tone_mapper": "agx",
+    "exposure": 0.08,
+    "contrast": 1.04,
+    "saturation": 1.03,
+    "msaa": 4,
+    "ssao": true,
+    "ssao_intensity": 1.05,
+    "ssao_radius": 0.115,
+    "bloom": false,
+    "vignette": true,
+    "vignette_strength": 0.26
+  }
+}

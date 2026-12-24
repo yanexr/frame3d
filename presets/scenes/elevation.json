@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "lighting": "paper",
+  "style": {
+    "name": "linework"
+  },
+  "floor": {
+    "mode": "none"
+  },
+  "backdrop": {
+    "mode": "solid"
+  },
+  "orbit": {
+    "azimuth": 0,
+    "elevation": 0,
+    "projection": "orthographic",
+    "padding": 1.14
+  }
+}

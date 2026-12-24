@@ -1,0 +1,226 @@
+{
+  "zenit": {
+    "name": "Zenit 6 camera",
+    "file": "zenit_6_camera.glb",
+    "bytes": 81404176,
+    "triangles": 608028,
+    "vertices": 341985,
+    "textures": 5,
+    "animations": 0,
+    "size": [
+      0.1442783996462822,
+      0.11346339806914332,
+      0.16850930079817772
+    ]
+  },
+  "lounge": {
+    "name": "Lounge chair",
+    "file": "mid_century_lounge_chair_4k.gltf",
+    "bytes": 2884,
+    "triangles": 6148,
+    "vertices": 4203,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      1.0086143612861633,
+      1.1690847246776137,
+      1.190310776233673
+    ]
+  },
+  "armchair": {
+    "name": "Arm chair",
+    "file": "modern_arm_chair_01_4k.gltf",
+    "bytes": 5121,
+    "triangles": 8916,
+    "vertices": 5851,
+    "textures": 6,
+    "animations": 0,
+    "size": [
+      0.8203444182872772,
+      1.0228520567470696,
+      0.9865616858005524
+    ]
+  },
+  "shuttle": {
+    "name": "Space Shuttle Discovery",
+    "file": "orbiter_space_shuttle_ov-103_discovery.glb",
+    "bytes": 45789300,
+    "triangles": 150000,
+    "vertices": 131525,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      23.8098201751709,
+      20.90318719270214,
+      39.429947099388585
+    ]
+  },
+  "trike": {
+    "name": "Triceratops skeleton",
+    "file": "animated_triceratops_skeleton.glb",
+    "bytes": 22538500,
+    "triangles": 29160,
+    "vertices": 36951,
+    "textures": 3,
+    "animations": 6,
+    "size": [
+      2.79871958199025,
+      5.892723469426015,
+      1.6562579897666927
+    ]
+  },
+  "bust": {
+    "name": "Bust of Roza Loewenfeld",
+    "file": "sculpture_bust_of_roza_loewenfeld.glb",
+    "bytes": 47650604,
+    "triangles": 60788,
+    "vertices": 32930,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      350.71441650390625,
+      532.2510375976562,
+      216.184051513672
+    ]
+  },
+  "violin": {
+    "name": "Violin",
+    "file": "violin.glb",
+    "bytes": 60499536,
+    "triangles": 459874,
+    "vertices": 280101,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      0.28300768461485876,
+      0.0849539972841741,
+      0.6111189872026443
+    ]
+  },
+  "sakura": {
+    "name": "Sakura tree",
+    "file": "cc0___sakura_cherry_blossom.glb",
+    "bytes": 77512408,
+    "triangles": 1067767,
+    "vertices": 1062256,
+    "textures": 5,
+    "animations": 0,
+    "size": [
+      10.178851646193813,
+      9.25035123369371,
+      9.110599279895553
+    ]
+  },
+  "base": {
+    "name": "Knight",
+    "file": "base_basic_shaded.glb",
+    "bytes": 36906180,
+    "triangles": 499942,
+    "vertices": 552568,
+    "textures": 1,
+    "animations": 0,
+    "size": [
+      1.9092471599578857,
+      1.7874090671539307,
+      0.6102421879768372
+    ]
+  },
+  "drill": {
+    "name": "Drill",
+    "file": "Drill_01_4k.gltf",
+    "bytes": 2637,
+    "triangles": 2926,
+    "vertices": 2267,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      0.1828799918293953,
+      0.18506235629320145,
+      0.05241549015045166
+    ]
+  },
+  "watch": {
+    "name": "Wrist watch",
+    "file": "digital_wrist_watch_4k.gltf",
+    "bytes": 9414,
+    "triangles": 10390,
+    "vertices": 11420,
+    "textures": 4,
+    "animations": 0,
+    "size": [
+      0.03649514354765415,
+      0.00834511243738234,
+      0.21724141389131546
+    ]
+  },
+  "apple": {
+    "name": "Apple",
+    "file": "food_apple_01_4k.gltf",
+    "bytes": 2705,
+    "triangles": 7012,
+    "vertices": 4019,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      0.09756118059158325,
+      0.08538994403897959,
+      0.09590170904994011
+    ]
+  },
+  "microscope": {
+    "name": "Microscope",
+    "file": "industrial_microscope_4k.gltf",
+    "bytes": 4270,
+    "triangles": 16598,
+    "vertices": 15713,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      0.21453481912612915,
+      0.4617440301226452,
+      0.4980906546115875
+    ]
+  },
+  "spray": {
+    "name": "Spray can",
+    "file": "lubricant_spray_4k.gltf",
+    "bytes": 5622,
+    "triangles": 5476,
+    "vertices": 3712,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      0.0669858492910862,
+      0.1648811548948288,
+      0.06459099799394608
+    ]
+  },
+  "jerrycan": {
+    "name": "Jerrycan",
+    "file": "plastic_jerrycan_4k.gltf",
+    "bytes": 2812,
+    "triangles": 7348,
+    "vertices": 5163,
+    "textures": 3,
+    "animations": 0,
+    "size": [
+      0.26802290976047516,
+      0.3184274435043335,
+      0.3408927023410797
+    ]
+  },
+  "spectacles": {
+    "name": "Spectacles",
+    "file": "round_spectacles_4k.gltf",
+    "bytes": 5976,
+    "triangles": 11810,
+    "vertices": 7822,
+    "textures": 4,
+    "animations": 0,
+    "size": [
+      0.15781423449516296,
+      0.04626242816448212,
+      0.14903121185489
+    ]
+  }
+}

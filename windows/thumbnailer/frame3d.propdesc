@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://schemas.microsoft.com/windows/2006/propertydescription"
+        schemaVersion="1.0">
+  <propertyDescriptionList publisher="Frame3D" product="Frame3D">
+    <propertyDescription name="Frame3D.TriangleCount"
+                         formatID="{8F5D2A1C-4E7B-49A3-9C12-3D6E8F0B4A21}"
+                         propID="2">
+      <description>Total number of triangles in the 3D model.</description>
+      <searchInfo inInvertedIndex="true" isColumn="true" columnIndexType="OnDisk" />
+      <typeInfo type="UInt32" isInnate="true" isViewable="true" isQueryable="true" groupingRange="discrete" />
+      <labelInfo label="Triangles" invitationText="Triangle count" />
+      <displayInfo defaultColumnWidth="12" alignment="Right" />
+    </propertyDescription>
+
+    <propertyDescription name="Frame3D.VertexCount"
+                         formatID="{8F5D2A1C-4E7B-49A3-9C12-3D6E8F0B4A21}"
+                         propID="3">
+      <description>Total number of vertices in the 3D model.</description>
+      <searchInfo inInvertedIndex="true" isColumn="true" columnIndexType="OnDisk" />
+      <typeInfo type="UInt32" isInnate="true" isViewable="true" isQueryable="true" groupingRange="discrete" />
+      <labelInfo label="Vertices" invitationText="Vertex count" />
+      <displayInfo defaultColumnWidth="12" alignment="Right" />
+    </propertyDescription>
+
+    <propertyDescription name="Frame3D.TextureCount"
+                         formatID="{8F5D2A1C-4E7B-49A3-9C12-3D6E8F0B4A21}"
+                         propID="4">
+      <description>Number of textures referenced by the 3D model.</description>
+      <searchInfo inInvertedIndex="true" isColumn="true" columnIndexType="OnDisk" />
+      <typeInfo type="UInt32" isInnate="true" isViewable="true" isQueryable="true" groupingRange="discrete" />
+      <labelInfo label="Textures" invitationText="Texture count" />
+      <displayInfo defaultColumnWidth="10" alignment="Right" />
+    </propertyDescription>
+
+    <propertyDescription name="Frame3D.AnimationCount"
+                         formatID="{8F5D2A1C-4E7B-49A3-9C12-3D6E8F0B4A21}"
+                         propID="5">
+      <description>Number of animation clips embedded in the 3D model.</description>
+      <searchInfo inInvertedIndex="true" isColumn="true" columnIndexType="OnDisk" />
+      <typeInfo type="UInt32" isInnate="true" isViewable="true" isQueryable="true" groupingRange="discrete" />
+      <labelInfo label="Animations" invitationText="Animation clip count" />
+      <displayInfo defaultColumnWidth="11" alignment="Right" />
+    </propertyDescription>
+
+    <propertyDescription name="Frame3D.Dimensions"
+                         formatID="{8F5D2A1C-4E7B-49A3-9C12-3D6E8F0B4A21}"
+                         propID="6">
+      <description>Bounding box dimensions (W x H x D) of the 3D model.</description>
+      <searchInfo inInvertedIndex="true" isColumn="true" columnIndexType="OnDisk" />
+      <typeInfo type="String" isInnate="true" isViewable="true" isQueryable="true" />
+      <labelInfo label="3D Dimensions" invitationText="Bounding box dimensions" />
+      <displayInfo defaultColumnWidth="18" alignment="Left" />
+    </propertyDescription>
+  </propertyDescriptionList>
+</schema>

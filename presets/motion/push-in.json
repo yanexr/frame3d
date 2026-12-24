@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "mode": "push-in",
+  "start_azimuth": 24,
+  "elevation": 12,
+  "start_zoom": 0.72,
+  "end_zoom": 1.04,
+  "frames": 36
+}
