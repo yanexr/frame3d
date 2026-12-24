@@ -7,7 +7,7 @@ add_library(frame3d_thumb SHARED
     frame3d_thumb.def)
 target_compile_features(frame3d_thumb PRIVATE cxx_std_20)
 target_compile_definitions(frame3d_thumb PRIVATE UNICODE _UNICODE FRAME3D_C_USE_DLL)
-target_link_libraries(frame3d_thumb PRIVATE frame3d_c ole32 shell32 shlwapi gdi32 propsys)
+target_link_libraries(frame3d_thumb PRIVATE frame3d_c advapi32 ole32 shell32 shlwapi gdi32 propsys)
 if(MSVC)
     target_link_libraries(frame3d_thumb PRIVATE delayimp)
     target_link_options(frame3d_thumb PRIVATE "/DELAYLOAD:frame3d.dll")

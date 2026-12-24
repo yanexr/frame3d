@@ -224,7 +224,19 @@ jobs:
         shell: pwsh
         run: |
           choco install vulkan-sdk innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $vulkanDir = [Environment]::GetEnvironmentVariable("VULKAN_SDK", "Machine")
+          if (-not $vulkanDir -or -not (Test-Path $vulkanDir)) {
+            $vulkanDir = Get-ChildItem "C:\VulkanSDK\*" -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName -First 1
+          }
+          if (-not $vulkanDir -or -not (Test-Path "$vulkanDir\Lib\vulkan-1.lib") -or -not (Test-Path "$vulkanDir\Include\vulkan\vulkan.h")) {
+            throw "Vulkan SDK not found after installation (checked: $vulkanDir)"
+          }
+          Write-Host "Using Vulkan SDK: $vulkanDir"
+          "VULKAN_SDK=$vulkanDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$vulkanDir\Bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           vcpkg install cli11 nlohmann-json libdeflate libwebp --triplet x64-windows-static-md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Download pinned Filament Windows SDK & header deps
         shell: pwsh
         run: |
