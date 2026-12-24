@@ -10,10 +10,8 @@ Requires Node.js 18 or newer and the `frame3d` executable from a [release](/docs
 
 ## Install
 
-Install from a local checkout or copy `bindings/node` from the repository into your project:
-
 ```sh
-npm install ./frame3d/bindings/node
+npm install frame3d
 ```
 
 ## Usage

@@ -2,6 +2,30 @@
   "name": "frame3d",
   "version": "2.0.0",
   "description": "High-throughput headless 3D renderer and inspector client backed by warm frame3d batch workers",
+  "homepage": "https://frame3d.dev/docs/node/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yanexr/frame3d.git",
+    "directory": "bindings/node"
+  },
+  "bugs": {
+    "url": "https://github.com/yanexr/frame3d/issues"
+  },
+  "keywords": [
+    "3d",
+    "rendering",
+    "gltf",
+    "glb",
+    "usdz",
+    "fbx",
+    "stl",
+    "3mf",
+    "headless",
+    "thumbnails",
+    "turntable",
+    "filament",
+    "vulkan"
+  ],
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",
@@ -11,6 +35,11 @@
       "import": "./index.mjs"
     }
   },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "README.md"
+  ],
   "engines": {
     "node": ">=18"
   },
