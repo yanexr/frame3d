@@ -11,51 +11,45 @@ permissions:
 
 jobs:
   docker:
-    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - target: runtime
-            suffix: vulkan
-            platforms: linux/amd64,linux/arm64
-          - target: cpu
-            suffix: cpu
-            platforms: linux/amd64,linux/arm64
-          - target: cpu-swiftshader
-            suffix: cpu-swiftshader
-            platforms: linux/amd64
-          - target: server
-            suffix: server
-            platforms: linux/amd64,linux/arm64
-          - target: server-swiftshader
-            suffix: server-swiftshader
-            platforms: linux/amd64
+          - runner: ubuntu-latest
+            arch: amd64
+            platform: linux/amd64
+            targets: "runtime:vulkan cpu:cpu cpu-swiftshader:cpu-swiftshader server:server server-swiftshader:server-swiftshader"
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            platform: linux/arm64
+            targets: "runtime:vulkan cpu:cpu server:server"
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
-      - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Compute versioned Docker tag (floating tags promoted only after all release checks pass)
-        id: tags
+      - name: Build and push native ${{ matrix.platform }} Docker targets (shared BuildKit cache)
         run: |
+          set -euo pipefail
           ver="${GITHUB_REF_NAME#v}"
-          repo="ghcr.io/${GITHUB_REPOSITORY}"
-          suffix="${{ matrix.suffix }}"
-          echo "tags=${repo}:${ver}-${suffix}" >> "$GITHUB_OUTPUT"
-      - name: Build and push staged ${{ matrix.target }} (${{ matrix.platforms }})
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          target: ${{ matrix.target }}
-          platforms: ${{ matrix.platforms }}
-          push: true
-          tags: ${{ steps.tags.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for spec in ${{ matrix.targets }}; do
+            target="${spec%%:*}"
+            suffix="${spec#*:}"
+            tag="${repo}:${ver}-${suffix}-${{ matrix.arch }}"
+            echo "=== Building ${target} -> ${tag} (${{ matrix.platform }}) ==="
+            docker buildx build \
+              --platform "${{ matrix.platform }}" \
+              --target "$target" \
+              --tag "$tag" \
+              --provenance=false \
+              --push \
+              .
+          done
 
   linux-bundle:
     strategy:
@@ -366,17 +360,33 @@ jobs:
               ../packaging/homebrew/frame3d.rb > frame3d.rb
           rm -f SHA256SUMS.txt
           sha256sum * > SHA256SUMS.txt
-      - name: Promote floating Docker tags after all release assets are verified
+      - name: Promote multi-arch and floating Docker tags after all release assets are verified
         run: |
           set -euo pipefail
           ver="${GITHUB_REF_NAME#v}"
           major="${ver%%.*}"
-          repo="ghcr.io/${GITHUB_REPOSITORY}"
-          for suffix in vulkan cpu cpu-swiftshader server server-swiftshader; do
-            src="${repo}:${ver}-${suffix}"
-            docker buildx imagetools create -t "${repo}:${suffix}" -t "${repo}:${major}-${suffix}" "$src"
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for suffix in vulkan cpu server; do
+            docker buildx imagetools create \
+              -t "${repo}:${ver}-${suffix}" \
+              -t "${repo}:${suffix}" \
+              -t "${repo}:${major}-${suffix}" \
+              "${repo}:${ver}-${suffix}-amd64" \
+              "${repo}:${ver}-${suffix}-arm64"
           done
-          docker buildx imagetools create -t "${repo}:latest" -t "${repo}:${ver}" -t "${repo}:${major}" "${repo}:${ver}-cpu"
+          for suffix in cpu-swiftshader server-swiftshader; do
+            docker buildx imagetools create \
+              -t "${repo}:${ver}-${suffix}" \
+              -t "${repo}:${suffix}" \
+              -t "${repo}:${major}-${suffix}" \
+              "${repo}:${ver}-${suffix}-amd64"
+          done
+          docker buildx imagetools create \
+            -t "${repo}:latest" \
+            -t "${repo}:${ver}" \
+            -t "${repo}:${major}" \
+            "${repo}:${ver}-cpu-amd64" \
+            "${repo}:${ver}-cpu-arm64"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

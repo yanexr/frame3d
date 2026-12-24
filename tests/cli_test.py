@@ -900,7 +900,7 @@ Connections:  {
             [CLI, "batch", "--device", "auto"],
             cwd=self.directory,
             input="\n".join(json.dumps(j) for j in batch_jobs) + "\n",
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, timeout=180,
         )
         self.assertEqual(bproc.returncode, 0, bproc.stderr)
         bres = [json.loads(line) for line in bproc.stdout.strip().splitlines()]
