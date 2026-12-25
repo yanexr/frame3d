@@ -1,14 +1,12 @@
 # Frame3D
 
-**Turn 3D files into images, animations, and metadata — without opening a window, a browser, or Blender.**
-
 Frame3D is a small, native headless 3D renderer and metadata inspector. Give it a `.glb`, `.gltf`, `.obj`, `.fbx`, `.stl`, `.ply`, `.3mf`, or `.usd`/`.usdz` file and it frames, lights, and renders it to PNG, WebP, JPEG, GIF, animated WebP/GIF, or MP4/WebM (via `ffmpeg`), or converts it to a self-contained `.glb`. It runs on a GPU when one is available and falls back to CPU rendering on servers without one.
 
 The same renderer works from the command line, in Docker, as a built-in HTTP API, from C/Python/Node.js, or as live 3D thumbnails and sortable model columns in Windows File Explorer and Linux file managers.
 
 **[Website & Documentation](https://frame3d.dev/docs/)** · **[Presets Gallery](https://frame3d.dev/presets/)** · **[Benchmarks](https://frame3d.dev/benchmarks/)** · **[Downloads](https://frame3d.dev/download/)**
 
----
+<img src="docs/showcase.webp" alt="Frame3D turntable cycling through studio presets and render styles" width="100%">
 
 ## Quick Start
 
@@ -66,22 +64,11 @@ docker run --rm -p 8080:8080 ghcr.io/yanexr/frame3d:server
 
 Most automated 3D preview pipelines either spin up a full headless web browser (Chrome + Three.js, ~2 GB container, slow cold starts) or script a desktop 3D editor (Blender, ~3+ seconds cold start). Frame3D avoids both by embedding a lightweight native rendering core and keeping everything else thin.
 
-```text
-CLI (`frame3d`) · JSONL `batch` · Native HTTP (`serve`) · Python / Node / C99 ABI · Explorer / Linux thumbnailers
-                                                │
-                                   Render request + JSON presets
-                                                │
-           Importers (glTF/GLB, OBJ, FBX, STL, PLY, 3MF, USD/USDZ) ──► Canonical glTF 2.0 scene
-                                                │
-                    Framing · Camera · Animation · Variants · Nodes · Stage & Style
-                                                │
-                                  Google Filament offscreen renderer
-                             ┌──────────────────┴──────────────────┐
-                   Hardware GPU (Vulkan / Metal)        Software CPU (llvmpipe / SwiftShader)
-                             └──────────────────┬──────────────────┘
-                                                │
-                 PNG · WebP · JPEG · GIF · Animated WebP/GIF · EXR/PFM depth · GLB
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/architecture-light.svg">
+  <img alt="Frame3D architecture: entrypoints feed 3D importers and canonical glTF 2.0 scenes into Google Filament PBR (Hardware GPU or Software CPU) to produce images, animations, depth passes, and GLB/JSON metadata." src="docs/architecture-light.svg" width="100%">
+</picture>
 
 ### Key Ideas
 
